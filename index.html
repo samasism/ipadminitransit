@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Transit">
+<title>巴士．輕鐵 Dashboard</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;font-family:-apple-system,"PingFang HK","Helvetica Neue",sans-serif;color:#1f2a2e;background:#dfe6e3}
+#app{width:100%;height:100%;padding:14px;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column}
+.hero{height:25%;min-height:150px;border-radius:22px;position:relative;overflow:hidden;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.45);
+ background:#6d7f8f center/cover no-repeat}
+.shade{position:absolute;left:0;top:0;right:0;bottom:0;background:linear-gradient(90deg,rgba(0,0,0,.45) 0%,rgba(0,0,0,.05) 60%)}
+.hero-in{position:absolute;left:24px;top:14px;right:24px}
+.brand{font-size:15px;font-weight:600;opacity:.75}
+.time{font-size:78px;font-weight:300;line-height:1.05;letter-spacing:1px}
+.time small{font-size:24px;margin-left:8px;opacity:.65}
+.date{font-size:18px;font-weight:600;margin-top:2px}
+.btns{position:absolute;right:16px;top:14px}
+.btn{display:inline-block;width:42px;height:42px;line-height:42px;text-align:center;border-radius:50%;background:rgba(255,255,255,.6);color:#1f2a2e;text-shadow:none;font-size:19px;margin-left:8px}
+.main{-webkit-flex:1;flex:1;display:-webkit-flex;display:flex;margin-top:12px;min-height:0}
+.card{background:rgba(255,255,255,.78);border-radius:20px;padding:14px 16px;overflow:hidden}
+.left{width:62%;margin-right:12px;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column}
+.right{width:38%;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column}
+.ch{font-size:16px;font-weight:700;margin-bottom:6px;display:-webkit-flex;display:flex;-webkit-justify-content:space-between;justify-content:space-between}
+.ch span{font-weight:400;font-size:12px;color:#7a8a86}
+.sec{-webkit-flex:1;flex:1;overflow:hidden}
+.stn{font-size:13px;color:#5f706b;padding:4px 0;border-bottom:1px solid #dfe6e3;margin-top:4px}
+.row{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;padding:6px 0;border-bottom:1px solid #edf1ef}
+.rt{min-width:62px;text-align:center;font-weight:700;font-size:17px;color:#fff;background:#c0392b;border-radius:8px;padding:3px 6px;margin-right:10px}
+.rt.lr{background:#b9892b}
+.dest{-webkit-flex:1;flex:1;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.eta{font-size:18px;font-weight:700;text-align:right;min-width:150px}
+.eta i{font-style:normal;font-weight:400;font-size:12px;color:#7a8a86}
+.eta b.soon{color:#c0392b}
+.weather{margin-bottom:12px;-webkit-flex:none;flex:none}
+.wrow{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center}
+.wi{font-size:54px;margin-right:12px}
+.wt{font-size:54px;font-weight:300}
+.wm{font-size:14px;color:#5f706b;margin-top:4px}
+.lr-box{-webkit-flex:1;flex:1}
+.ticker{height:42px;margin-top:12px;border-radius:14px;background:rgba(255,255,255,.78);line-height:42px;padding:0 16px;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ticker b{margin-right:10px;color:#4f6b5d}
+.empty{color:#7a8a86;font-size:14px;padding:10px 0}
+body.dim{background:#0d1210;color:#b9c4bf}
+body.dim .card,body.dim .ticker{background:rgba(30,38,35,.9)}
+body.dim .hero{-webkit-filter:brightness(.4);filter:brightness(.4)}
+body.dim .row,body.dim .stn{border-color:#26302c}
+#panel{display:none;position:absolute;left:5%;top:5%;width:90%;height:90%;background:#fff;border-radius:20px;padding:18px;z-index:9;overflow:auto;box-shadow:0 0 0 2000px rgba(0,0,0,.4);color:#1f2a2e}
+#panel h3{margin:10px 0 6px}
+#panel input{font-size:16px;padding:7px;border:1px solid #bbb;border-radius:8px;width:200px}
+#panel button{font-size:15px;padding:7px 12px;margin:3px;border:0;border-radius:8px;background:#4f6b5d;color:#fff}
+#panel button.x{background:#999}
+.hit{padding:7px 0;border-bottom:1px solid #eee;font-size:15px}
+.hint{font-size:12px;color:#888}
+</style>
+</head>
+<body>
+<div id="app">
+ <div class="hero" id="hero">
+  <div class="shade"></div>
+  <div class="hero-in">
+   <div class="brand">&#128008; 出行 <span style="font-weight:400">mini</span> | 香港時間</div>
+   <div class="time"><span id="hm">--:--</span><small id="sec"></small></div>
+   <div class="date" id="date"></div><div class="brand" id="lunar" style="margin-top:2px"></div>
+  </div>
+  <div class="btns"><span class="btn" id="bRef">&#8635;</span><span class="btn" id="bDim">&#9790;</span><span class="btn" id="bSet">&#9881;</span></div>
+ </div>
+ <div class="main">
+  <div class="card left">
+   <div class="ch">&#128652; 巴士到站 <span id="busUp"></span></div>
+   <div class="sec" id="bus"></div>
+  </div>
+  <div class="right">
+   <div class="card weather">
+    <div class="ch">&#128205; 香港天氣 <span id="wUp"></span></div>
+    <div class="wrow"><div class="wi" id="wi">--</div><div><div class="wt" id="wt">--&deg;</div></div></div>
+    <div class="wm" id="wm"></div>
+   </div>
+   <div class="card lr-box">
+    <div class="ch">&#128649; 輕鐵到站 <span id="lrUp"></span></div>
+    <div id="lrt"></div>
+   </div>
+  </div>
+ </div>
+ <div class="ticker"><b>天氣提示</b><span id="tick">載入中…</span></div>
+</div>
+
+<div id="panel"></div>
+
+<script>
+(function(){
+var KEY='transit_dash_v2',BGKEY='transit_bg_v2';
+var KMB='https://data.etabus.gov.hk/v1/transport/kmb/';
+var LRT='https://rt.data.gov.hk/v1/transport/mtr/lrt/getSchedule?station_id=';
+var HKO='https://data.weather.gov.hk/weatherAPI/opendata/weather.php?lang=tc&dataType=';
+var LUNAR='https://data.weather.gov.hk/weatherAPI/opendata/lunardate.php?date=';
+var REFRESH=30000;
+
+var DEFAULT={
+ bus:[{route:'A34',kw:'大興體育館',label:'大興體育館 (TM553)'},{route:'A36',kw:'紅橋',label:'紅橋 (TM170)'}],
+ lrt:[{id:'80',name:'澤豐'}]
+};
+var cfg;
+try{cfg=JSON.parse(localStorage.getItem(KEY))||DEFAULT;}catch(e){cfg=DEFAULT;}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(cfg));}catch(e){}}
+function $(id){return document.getElementById(id);}
+function pad(n){return n<10?'0'+n:''+n;}
+function get(url,ok,fail){
+ var x=new XMLHttpRequest();
+ x.open('GET',url,true);x.timeout=20000;
+ x.onreadystatechange=function(){
+  if(x.readyState!==4)return;
+  if(x.status>=200&&x.status<300){try{ok(JSON.parse(x.responseText));}catch(e){fail&&fail(e);}}
+  else{fail&&fail(x.status);}
+ };
+ x.ontimeout=function(){fail&&fail('timeout');};
+ x.send();
+}
+function hkNow(){var d=new Date();return new Date(d.getTime()+(d.getTimezoneOffset()+480)*60000);}
+
+/* ---------- 背景相 ---------- */
+var CAT='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 250" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b3a55"/><stop offset="1" stop-color="#d98c5f"/></linearGradient></defs><rect width="1000" height="250" fill="url(#g)"/><circle cx="760" cy="70" r="38" fill="#ffe9b8"/><rect y="205" width="1000" height="45" fill="#3a2a22"/><g fill="#14181f"><ellipse cx="820" cy="190" rx="52" ry="38"/><circle cx="820" cy="135" r="30"/><polygon points="794,118 800,88 816,110"/><polygon points="846,118 840,88 824,110"/><path d="M868 200 C930 205 940 150 905 140" stroke="#14181f" stroke-width="11" fill="none" stroke-linecap="round"/></g><circle cx="810" cy="135" r="4" fill="#ffd34d"/><circle cx="832" cy="135" r="4" fill="#ffd34d"/></svg>';
+function setBg(url){
+ $('hero').style.backgroundImage='url("'+url+'")';
+}
+function initBg(){
+ var saved=null;try{saved=localStorage.getItem(BGKEY);}catch(e){}
+ if(saved){setBg(saved);return;}
+ setBg('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(CAT));
+ var im=new Image();
+ im.onload=function(){setBg('bg.jpg');};
+ im.src='bg.jpg';
+}
+function pickBg(file){
+ var r=new FileReader();
+ r.onload=function(){
+  var im=new Image();
+  im.onload=function(){
+   var w=1400,s=w/im.width;if(s>1)s=1;
+   var c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);
+   c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+   var u=c.toDataURL('image/jpeg',0.8);
+   try{localStorage.setItem(BGKEY,u);}catch(e){alert('相片太大，未能儲存');}
+   setBg(u);
+  };
+  im.src=r.result;
+ };
+ r.readAsDataURL(file);
+}
+
+/* ---------- 時鐘／農曆 ---------- */
+var WD=['日','一','二','三','四','五','六'];
+var lunarDay='';
+function loadLunar(){
+ var d=hkNow(),ds=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+ if(lunarDay===ds)return;
+ get(LUNAR+ds,function(r){
+  lunarDay=ds;
+  $('lunar').innerHTML='農曆 '+String(r.LunarYear||'').split('，')[0]+' '+(r.LunarDate||'');
+ });
+}
+function tick(){
+ var d=hkNow();
+ $('hm').innerHTML=pad(d.getHours())+':'+pad(d.getMinutes());
+ $('sec').innerHTML=pad(d.getSeconds());
+ $('date').innerHTML=d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日 星期'+WD[d.getDay()];
+ if(d.getHours()===0&&d.getMinutes()===0&&d.getSeconds()<2)loadLunar();
+ if(d.getHours()===3&&d.getMinutes()===30&&d.getSeconds()<2)location.reload();
+}
+setInterval(tick,1000);tick();
+
+/* ---------- 巴士 (九巴/龍運) ---------- */
+var stopList=null,stopWait=[];
+function getStops(cb,fail){
+ if(stopList){cb(stopList);return;}
+ stopWait.push([cb,fail]);
+ if(stopWait.length>1)return;
+ get(KMB+'stop',function(r){
+  stopList=r.data||[];
+  var w=stopWait;stopWait=[];
+  for(var i=0;i<w.length;i++)w[i][0](stopList);
+ },function(e){
+  var w=stopWait;stopWait=[];
+  for(var i=0;i<w.length;i++)w[i][1](e);
+ });
+}
+function resolveIds(item,cb,fail){
+ var ck='ids2_'+item.route+'_'+item.kw,c=null;
+ try{c=JSON.parse(localStorage.getItem(ck));}catch(e){}
+ if(c&&c.length){cb(c);return;}
+ var ids={},pend=2;
+ function step(){
+  if(--pend>0)return;
+  getStops(function(L){
+   var res=[];
+   for(var i=0;i<L.length;i++){
+    if(ids[L[i].stop]&&L[i].name_tc.indexOf(item.kw)>=0)res.push(L[i].stop);
+   }
+   if(res.length){try{localStorage.setItem(ck,JSON.stringify(res));}catch(e){}}
+   cb(res);
+  },fail);
+ }
+ var dirs=['outbound','inbound'];
+ for(var d=0;d<2;d++){
+  get(KMB+'route-stop/'+item.route+'/'+dirs[d]+'/1',function(r){
+   var a=r.data||[];for(var k=0;k<a.length;k++)ids[a[k].stop]=1;step();
+  },function(){step();});
+ }
+}
+function mins(iso){
+ if(!iso)return null;
+ var t=new Date(iso).getTime();
+ if(isNaN(t))return null;
+ return Math.floor((t-Date.now())/60000);
+}
+function fmt(m){
+ if(m===null)return '<i>—</i>';
+ if(m<=0)return '<b class="soon">即將</b>';
+ return '<b>'+m+'</b><i>分</i>';
+}
+function loadBus(){
+ var el=$('bus');
+ if(!cfg.bus.length){el.innerHTML='<div class="empty">未設定巴士。按 &#9881; 加入路線。</div>';return;}
+ var out=[],done=0;
+ function finish(){
+  if(done<cfg.bus.length)return;
+  el.innerHTML=out.join('');
+  var d=hkNow();$('busUp').innerHTML=pad(d.getHours())+':'+pad(d.getMinutes())+' 更新';
+ }
+ for(var i=0;i<cfg.bus.length;i++){(function(i){
+  var s=cfg.bus[i];
+  var head='<div class="stn">'+(s.label||s.kw)+'</div>';
+  resolveIds(s,function(ids){
+   if(!ids.length){out[i]=head+'<div class="empty">找不到站名「'+s.kw+'」</div>';done++;finish();return;}
+   var rows=[],p=ids.length;
+   for(var q=0;q<ids.length;q++){
+    get(KMB+'stop-eta/'+ids[q],function(r){
+     rows=rows.concat(r.data||[]);if(--p===0)draw();
+    },function(){if(--p===0)draw();});
+   }
+   function draw(){
+    var g={},order=[];
+    for(var k=0;k<rows.length;k++){
+     var e=rows[k];
+     if(e.route!==s.route.toUpperCase())continue;
+     var key=e.dir+'|'+e.dest_tc;
+     if(!g[key]){g[key]={route:e.route,dest:e.dest_tc,t:[],rmk:''};order.push(key);}
+     var m=mins(e.eta);
+     if(m!==null)g[key].t.push(m);else if(e.rmk_tc)g[key].rmk=e.rmk_tc;
+    }
+    var h=head;
+    if(!order.length)h+='<div class="empty">暫時沒有班次資料</div>';
+    for(var j=0;j<order.length;j++){
+     var o=g[order[j]],ts=[];
+     if(!o.t.length){ts.push('<i>'+(o.rmk||'暫無班次')+'</i>');}
+     else{for(var z=0;z<3;z++)ts.push(z<o.t.length?fmt(o.t[z]):'');}
+     h+='<div class="row"><span class="rt">'+o.route+'</span><span class="dest">往 '+o.dest+'</span><span class="eta">'+ts.join(' &nbsp;')+'</span></div>';
+    }
+    out[i]=h;done++;finish();
+   }
+  },function(){out[i]=head+'<div class="empty">站名資料下載失敗，稍後會自動重試</div>';done++;finish();});
+ })(i);}
+}
+
+/* ---------- 輕鐵 ---------- */
+function loadLrt(){
+ var el=$('lrt');
+ if(!cfg.lrt.length){el.innerHTML='<div class="empty">未設定輕鐵站</div>';return;}
+ var out=[],done=0;
+ function finish(){
+  if(done<cfg.lrt.length)return;
+  el.innerHTML=out.join('');
+  var d=hkNow();$('lrUp').innerHTML=pad(d.getHours())+':'+pad(d.getMinutes());
+ }
+ for(var i=0;i<cfg.lrt.length;i++){(function(i){
+  var s=cfg.lrt[i];
+  get(LRT+s.id,function(r){
+   var h='<div class="stn">'+(s.name||'站 '+s.id)+'站</div>';
+   var pl=r.platform_list||[],n=0;
+   for(var a=0;a<pl.length;a++){
+    var rl=pl[a].route_list||[];
+    for(var b=0;b<rl.length&&n<6;b++){
+     var x=rl[b];n++;
+     h+='<div class="row"><span class="rt lr">'+x.route_no+'</span><span class="dest">月台'+pl[a].platform_id+' 往 '+x.dest_ch+'</span><span class="eta" style="min-width:70px"><b>'+x.time_ch+'</b></span></div>';
+    }
+   }
+   if(!n)h+='<div class="empty">暫時沒有班次資料</div>';
+   out[i]=h;done++;finish();
+  },function(){out[i]='<div class="empty">輕鐵資料讀取失敗</div>';done++;finish();});
+ })(i);}
+}
+
+/* ---------- 天氣 (香港天文台) ---------- */
+var ICON={50:'☀️',51:'🌤',52:'⛅',53:'🌦',54:'🌦',60:'☁️',61:'☁️',62:'🌦',63:'🌧',64:'🌧',65:'⛈',70:'🌙',71:'🌙',72:'🌙',73:'🌙',74:'🌙',75:'🌙',76:'☁️',77:'🌙',80:'💨',83:'🌫',84:'🌫',85:'🌫'};
+function loadWeather(){
+ get(HKO+'rhrread',function(r){
+  var t='--',tl=(r.temperature&&r.temperature.data)||[];
+  for(var i=0;i<tl.length;i++){if(tl[i].place.indexOf('天文台')>=0){t=tl[i].value;break;}}
+  if(t==='--'){for(var j=0;j<tl.length;j++){if(tl[j].place.indexOf('屯門')>=0){t=tl[j].value;break;}}}
+  if(t==='--'&&tl.length)t=tl[0].value;
+  var ic=(r.icon&&r.icon[0])||0;
+  var hu=(r.humidity&&r.humidity.data&&r.humidity.data[0])?r.humidity.data[0].value:'--';
+  var uv=(r.uvindex&&r.uvindex.data&&r.uvindex.data[0])?' · UV '+r.uvindex.data[0].value:'';
+  $('wt').innerHTML=t+'&deg;';
+  $('wi').innerHTML=ICON[ic]||'🌡';
+  $('wm').innerHTML='濕度 '+hu+'%'+uv;
+  var d=hkNow();$('wUp').innerHTML=pad(d.getHours())+':'+pad(d.getMinutes());
+  var w=r.warningMessage;
+  window._warn=(w&&w.length)?'⚠ '+(w instanceof Array?w.join('；'):w):'';
+  showTick();
+ });
+ get(HKO+'flw',function(r){window._flw=(r.forecastDesc||'').replace(/\s+/g,' ');showTick();});
+}
+function showTick(){$('tick').innerHTML=(window._warn?window._warn+'　':'')+(window._flw||'');}
+
+/* ---------- 設定 ---------- */
+function panel(){
+ var p=$('panel');
+ var h='<div style="float:right"><button class="x" id="pc">關閉</button></div><h2>設定</h2>';
+ h+='<h3>背景相</h3><input type="file" id="bgf" accept="image/*" style="width:auto"> <button class="x" id="bgr">還原預設貓咪</button>';
+ h+='<div class="hint">揀相會縮細後儲存喺 iPad。亦可以把 bg.jpg 放喺同一個 GitHub 資料夾作預設背景。</div>';
+ h+='<h3>巴士（九巴／龍運）</h3>';
+ for(var i=0;i<cfg.bus.length;i++){
+  var s=cfg.bus[i];
+  h+='<div class="hit">路線 <input data-f="route" data-i="'+i+'" value="'+s.route+'" style="width:70px"> 站名關鍵字 <input data-f="kw" data-i="'+i+'" value="'+s.kw+'" style="width:150px"> <button class="x" data-del="'+i+'">移除</button></div>';
+ }
+ h+='<div class="hit">新增：路線 <input id="nr" style="width:70px"> 站名 <input id="nk" style="width:150px"> <button id="na">加入</button></div>';
+ h+='<h3>輕鐵站</h3>';
+ for(var j=0;j<cfg.lrt.length;j++){h+='<div class="hit">'+(cfg.lrt[j].name||'')+' 站號 '+cfg.lrt[j].id+' <button class="x" data-dl="'+j+'">移除</button></div>';}
+ h+='<div class="hit">站號 <input id="lid" style="width:80px"> 名稱 <input id="lnm" style="width:100px"> <button id="la">加入</button></div>';
+ h+='<p><button id="ps">儲存並重新載入</button></p>';
+ p.innerHTML=h;p.style.display='block';
+ $('pc').onclick=function(){p.style.display='none';};
+ $('bgf').onchange=function(){if(this.files&&this.files[0])pickBg(this.files[0]);};
+ $('bgr').onclick=function(){try{localStorage.removeItem(BGKEY);}catch(e){}initBg();};
+ $('ps').onclick=function(){
+  var ins=p.getElementsByTagName('input');
+  for(var i=0;i<ins.length;i++){
+   var f=ins[i].getAttribute('data-f');
+   if(f){var it=cfg.bus[ins[i].getAttribute('data-i')];var v=ins[i].value.replace(/^\s+|\s+$/g,'');if(f==='route')v=v.toUpperCase();it[f]=v;if(f==='kw')it.label=v;}
+  }
+  save();p.style.display='none';refresh();
+ };
+ $('na').onclick=function(){var r=$('nr').value.toUpperCase(),k=$('nk').value;if(r&&k){cfg.bus.push({route:r,kw:k,label:k});save();panel();}};
+ $('la').onclick=function(){var v=$('lid').value.replace(/\D/g,'');if(v){cfg.lrt.push({id:v,name:$('lnm').value});save();panel();}};
+ var bs=p.getElementsByTagName('button');
+ for(var k=0;k<bs.length;k++){(function(b){
+  if(b.getAttribute('data-del')!==null)b.onclick=function(){cfg.bus.splice(+b.getAttribute('data-del'),1);save();panel();};
+  if(b.getAttribute('data-dl')!==null)b.onclick=function(){cfg.lrt.splice(+b.getAttribute('data-dl'),1);save();panel();};
+ })(bs[k]);}
+}
+
+function refresh(){loadBus();loadLrt();loadWeather();loadLunar();}
+$('bRef').onclick=refresh;
+$('bSet').onclick=panel;
+$('bDim').onclick=function(){document.body.className=(document.body.className==='dim')?'':'dim';};
+initBg();refresh();
+setInterval(function(){loadBus();loadLrt();},REFRESH);
+setInterval(loadWeather,600000);
+})();
+</script>
+</body>
+</html>
