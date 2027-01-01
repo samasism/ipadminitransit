@@ -1,132 +1,306 @@
 <!DOCTYPE html>
 <html lang="zh-HK">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="出行">
-<title>出行 Dashboard</title>
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="出門看板">
+<title>出門即時交通與天氣看板</title>
 <style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;font-family:-apple-system,"PingFang HK","Helvetica Neue",sans-serif;color:#22302d;background:#e7ece8}
-#app{width:100%;height:100%;padding:12px;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column}
-.hero{height:27%;min-height:170px;border-radius:24px;position:relative;overflow:hidden;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.5);background:#46556a center/cover no-repeat;-webkit-flex:none;flex:none}
-.shade{position:absolute;left:0;top:0;right:0;bottom:0;background:linear-gradient(90deg,rgba(0,0,0,.5) 0%,rgba(0,0,0,.08) 55%,rgba(0,0,0,.35) 100%)}
-.clock{position:absolute;left:24px;top:14px}
-.brand{font-size:14px;font-weight:600;opacity:.85}
-.time{font-size:80px;font-weight:300;line-height:1.02;letter-spacing:1px}
-.time small{font-size:24px;margin-left:8px;opacity:.7}
-.date{font-size:19px;font-weight:600}
-.lunar{font-size:14px;opacity:.9;margin-top:1px}
-.btns{position:absolute;right:12px;top:10px}
-.btn{display:inline-block;width:38px;height:38px;line-height:38px;text-align:center;border-radius:50%;background:rgba(255,255,255,.65);color:#22302d;text-shadow:none;font-size:18px;margin-left:6px}
-.wx{position:absolute;right:16px;bottom:14px;width:300px;padding:10px 14px;border-radius:18px;background:rgba(20,30,28,.42);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-.wx-top{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center}
-.wi{font-size:44px;margin-right:10px}
-.wt{font-size:46px;font-weight:300;line-height:1}
-.wr{margin-left:12px;font-size:13px;line-height:1.5}
-.wloc{font-size:13px;opacity:.9;margin-bottom:2px}
-.wnote{font-size:13px;margin-top:4px}
-.main{-webkit-flex:1;flex:1;display:-webkit-flex;display:flex;margin-top:10px;min-height:0}
-.col{background:rgba(255,255,255,.85);border-radius:22px;padding:12px 14px;overflow:hidden;box-shadow:0 4px 16px rgba(40,60,55,.08)}
-#colBus{width:56%;margin-right:10px}
-#colLrt{width:44%}
-.ch{font-size:17px;font-weight:700;margin-bottom:4px;display:-webkit-flex;display:flex;-webkit-justify-content:space-between;justify-content:space-between;-webkit-align-items:center;align-items:center}
-.ch span{font-weight:400;font-size:12px;color:#7a8a86}
-.stn{display:inline-block;font-size:13px;font-weight:600;color:#3e5a52;background:#e3efe9;border-radius:999px;padding:3px 11px;margin:8px 0 2px}
-.row{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;padding:7px 10px;margin-top:6px;border-radius:14px;background:#f4f7f5}
-.rt{min-width:60px;text-align:center;font-weight:800;font-size:19px;color:#fff;background:#d04a3a;border-radius:10px;padding:4px 6px;margin-right:10px}
-.rt.lr{background:#c2902f}
-.mid{-webkit-flex:1;flex:1;min-width:0}
-.dest{font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sub{font-size:12px;color:#7a8a86}
-.eta{text-align:right;white-space:nowrap}
-.eta .big{font-size:28px;font-weight:800;color:#22302d}
-.eta .big u{font-size:13px;font-weight:400;text-decoration:none;margin-left:1px;color:#7a8a86}
-.eta .big.soon{color:#d04a3a;font-size:22px}
-.eta .nx{font-size:14px;color:#6d7d79;margin-left:8px}
-.eta .none{font-size:14px;color:#8a9a96}
-.empty{color:#8a9a96;font-size:14px;padding:8px 2px}
-.err{color:#b5483a;font-size:13px;padding:6px 2px}
-.ticker{height:38px;margin-top:10px;border-radius:14px;background:rgba(255,255,255,.85);line-height:38px;padding:0 16px;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;-webkit-flex:none;flex:none}
-.ticker b{margin-right:10px;color:#3e5a52}
-body.dim{background:#0b100e;color:#b6c2bd}
-body.dim .col,body.dim .ticker{background:rgba(28,36,33,.95);box-shadow:none}
-body.dim .row{background:#222c28}
-body.dim .stn{background:#26352f;color:#a9c4ba}
-body.dim .eta .big{color:#dfe8e4}
-body.dim .hero{-webkit-filter:brightness(.45);filter:brightness(.45)}
-#panel{display:none;position:absolute;left:4%;top:4%;width:92%;height:92%;background:#fff;border-radius:20px;padding:18px;z-index:9;overflow:auto;box-shadow:0 0 0 2000px rgba(0,0,0,.45);color:#22302d}
+:root{--bg-page:#F2F1EC;--bg-card:#FFFFFF;--text-primary:#141413;--text-secondary:#5C5B57;--text-muted:#8C8A84;--border-strong:#141413;--border-light:#DFDDD6;--urgent-red:#C81E1E;--urgent-bg:#FEF2F2;--btn-bg:#F2F1EC;--tag-bg:#F2F1EC;--tag-text:#4A4945;--up:#C81E1E;--down:#1F7A3E}
+body.dark-theme{--bg-page:#000;--bg-card:#121212;--text-primary:#F5F5F2;--text-secondary:#B5B5B0;--text-muted:#787873;--border-strong:#3A3A38;--border-light:#262624;--urgent-red:#FF4D4F;--urgent-bg:#2A1215;--btn-bg:#222220;--tag-bg:#242422;--tag-text:#CCC;--up:#FF5A5C;--down:#3DBE73}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{font-size:16px}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--bg-page);color:var(--text-primary);font-family:-apple-system,"PingFang HK","Noto Sans TC","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.tabular{font-variant-numeric:tabular-nums;-webkit-font-feature-settings:"tnum";font-feature-settings:"tnum"}
+.dashboard{width:100%;height:100%;padding:.85rem 1rem;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column}
+/* Header */
+.header-bar{position:relative;height:15.5%;min-height:6.2rem;-webkit-flex:none;flex:none;background:var(--bg-card);border:1px solid var(--border-light);border-top:4px solid var(--border-strong);margin-bottom:.6rem;display:table;width:100%;table-layout:fixed}
+.hc{display:table-cell;vertical-align:middle;padding:0 1rem;border-left:1px solid var(--border-light)}
+.hc:first-child{border-left:none}
+.wx-cell{width:37%;white-space:nowrap}
+.cal-cell{width:27%;text-align:center}
+.clk-cell{width:36%;text-align:center;white-space:nowrap}
+.cat{display:none;vertical-align:middle;width:3.6rem;height:3.6rem;background:#46556a center/cover no-repeat;border:1px solid var(--border-light);margin-right:.7rem}
+.wicon{display:inline-block;vertical-align:middle;width:2.4rem;height:2.4rem;margin-right:.3rem;stroke:var(--text-primary);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.wtemp{display:inline-block;vertical-align:middle;font-size:2.6rem;font-weight:700;letter-spacing:-1px}
+.wmeta{display:inline-block;vertical-align:middle;margin-left:.6rem;font-size:.82rem;line-height:1.45;color:var(--text-secondary)}
+.wloc{font-weight:700;color:var(--text-primary)}
+.moon{display:inline-block;vertical-align:middle;text-align:center;margin-left:.7rem;font-size:.72rem;color:var(--text-secondary);line-height:1.3}
+.moon svg{width:2rem;height:2rem;display:block;margin:0 auto}
+.cal{display:inline-block;width:12.6rem;border:1px solid var(--border-strong);background:var(--bg-card);text-align:left;vertical-align:middle;overflow:hidden}
+.cal-top{background:#C81E1E;color:#fff;font-size:.82rem;font-weight:700;padding:.12rem .6rem;letter-spacing:.06em;display:table;width:100%}
+.cal-top span{display:table-cell}
+.cal-top span+span{text-align:right;font-weight:600;letter-spacing:.1em;opacity:.9}
+.cal-body{display:table;width:100%}
+.cal-num{display:table-cell;vertical-align:middle;width:5.4rem;text-align:center;font-size:3.7rem;font-weight:800;line-height:1.05;letter-spacing:-.04em;color:var(--text-primary)}
+.cal-num.red{color:#C81E1E}
+.cal-info{display:table-cell;vertical-align:middle;padding:.3rem .5rem .3rem 0;line-height:1.4}
+.cal-wd{font-size:1.15rem;font-weight:700}
+.cal-lunar{font-size:.85rem;color:var(--text-secondary)}
+.cal-hol{font-size:.78rem;font-weight:700;color:#C81E1E}
+.flip{display:inline-block;vertical-align:middle;white-space:nowrap;font-size:0}
+.fd{position:relative;display:inline-block;width:2.9rem;height:4.5rem;margin-right:.22rem;-webkit-perspective:400px;perspective:400px;vertical-align:top}
+.h{position:absolute;left:0;width:100%;height:50%;overflow:hidden;background:var(--text-primary);color:var(--bg-card)}
+.h.t{top:0;border-radius:.3rem .3rem 0 0;border-bottom:1px solid rgba(128,128,128,.6)}
+.h.b{bottom:0;border-radius:0 0 .3rem .3rem}
+.h span{position:absolute;left:0;width:100%;height:4.5rem;line-height:4.5rem;text-align:center;font-size:3.6rem;font-weight:700;font-variant-numeric:tabular-nums}
+.h.t span{top:0}
+.h.b span{top:-2.25rem}
+.ft{z-index:3;-webkit-transform-origin:50% 100%;transform-origin:50% 100%;-webkit-backface-visibility:hidden;backface-visibility:hidden;-webkit-animation:ftop .3s ease-in forwards;animation:ftop .3s ease-in forwards}
+.fb{z-index:2;-webkit-transform-origin:50% 0;transform-origin:50% 0;-webkit-transform:rotateX(90deg);transform:rotateX(90deg);-webkit-backface-visibility:hidden;backface-visibility:hidden;-webkit-animation:fbot .3s ease-out .3s forwards;animation:fbot .3s ease-out .3s forwards}
+@-webkit-keyframes ftop{from{-webkit-transform:rotateX(0)}to{-webkit-transform:rotateX(-90deg)}}
+@keyframes ftop{from{transform:rotateX(0)}to{transform:rotateX(-90deg)}}
+@-webkit-keyframes fbot{from{-webkit-transform:rotateX(90deg)}to{-webkit-transform:rotateX(0)}}
+@keyframes fbot{from{transform:rotateX(90deg)}to{transform:rotateX(0)}}
+.colon{display:inline-block;width:.7rem;height:4.5rem;position:relative;vertical-align:top;margin-right:.15rem}
+.colon i{position:absolute;left:.2rem;width:.36rem;height:.36rem;background:var(--text-primary)}
+.colon i:nth-child(1){top:1.5rem}.colon i:nth-child(2){top:2.6rem}
+.clock-sec{display:inline-block;vertical-align:bottom;font-size:1.2rem;font-weight:500;color:var(--text-muted);margin-left:.3rem;line-height:1}
+.gear{position:absolute;right:.35rem;top:.15rem;width:1.7rem;height:1.7rem;line-height:1.7rem;text-align:center;font-size:1.05rem;color:var(--text-muted);opacity:.55;z-index:5}
+/* Main */
+.main-grid{-webkit-flex:1;flex:1;display:-webkit-flex;display:flex;min-height:0}
+.col{display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;min-height:0}
+.col-left{width:43.2%;margin-right:1.2%}
+.col-right{width:55.6%}
+.panel{background:var(--bg-card);border:1px solid var(--border-light);display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;min-height:0;overflow:hidden}
+.panel+.panel{margin-top:.6rem}
+.p-bus{-webkit-flex:1.25;flex:1.25}
+.p-stk{-webkit-flex:1;flex:1}
+.p-lrt{-webkit-flex:1.9;flex:1.9}
+.p-trf{-webkit-flex:1;flex:1}
+.ph{padding:.55rem 1rem .4rem;border-bottom:2px solid var(--border-strong);display:table;width:100%;-webkit-flex:none;flex:none}
+.pt{display:table-cell;vertical-align:baseline;font-size:1.1rem;font-weight:700;letter-spacing:.03em}
+.pt .en{font-size:.78rem;font-weight:600;color:var(--text-muted);margin-left:.4rem;letter-spacing:.08em}
+.ps{display:table-cell;vertical-align:baseline;text-align:right;font-size:.8rem;color:var(--text-muted)}
+.pb{-webkit-flex:1;flex:1;padding:0 1rem;overflow:hidden;min-height:0}
+.grp{padding:.5rem 0;border-bottom:1px solid var(--border-light)}
+.grp:last-child{border-bottom:none}
+.stop-name{font-size:1rem;font-weight:700;vertical-align:middle}
+.dir-tag{display:inline-block;vertical-align:middle;font-size:.75rem;font-weight:600;color:var(--tag-text);background:var(--tag-bg);padding:.1rem .45rem;margin-left:.5rem}
+.rr{display:table;width:100%;padding:.3rem 0}
+.rb{display:table-cell;vertical-align:middle;width:4.9rem}
+.badge{display:inline-block;width:4.1rem;padding:.42rem 0;text-align:center;color:#fff;font-size:1.3rem;font-weight:700;line-height:1}
+.rd{display:table-cell;vertical-align:middle}
+.dn{font-size:1.2rem;font-weight:700;line-height:1.2}
+.ds{font-size:.78rem;color:var(--text-secondary);margin-top:.15rem}
+.re{display:table-cell;vertical-align:middle;text-align:right;white-space:nowrap}
+.ep{display:inline-block;vertical-align:baseline;font-size:2.2rem;font-weight:700;line-height:1}
+.ep.urgent{color:var(--urgent-red);font-size:1.8rem;background:var(--urgent-bg);padding:.2rem .6rem;border-left:3px solid var(--urgent-red)}
+.eu{font-size:.9rem;font-weight:600;color:var(--text-secondary);margin-left:.1rem}
+.en2{display:inline-block;vertical-align:baseline;font-size:1.05rem;font-weight:500;color:var(--text-muted);margin-left:.6rem}
+.none{font-size:.95rem;color:var(--text-muted)}
+.lrow{padding:.22rem 0;border-bottom:1px solid var(--border-light)}
+.lrow:last-child{border-bottom:none}
+.pf{display:inline-block;font-size:.72rem;font-weight:600;color:var(--tag-text);background:var(--tag-bg);padding:.1rem .4rem;margin-top:.2rem}
+.err{color:var(--urgent-red);font-size:.85rem;padding:.5rem 0}
+.empty{color:var(--text-muted);font-size:.95rem;padding:.6rem 0}
+/* Stocks */
+.st{display:table;width:100%;padding:.32rem 0;border-bottom:1px solid var(--border-light)}
+.st:last-child{border-bottom:none}
+.st>div{display:table-cell;vertical-align:middle}
+.sym{font-size:1.15rem;font-weight:700;width:28%}
+.sym small{display:block;font-size:.7rem;font-weight:500;color:var(--text-muted)}
+.px{text-align:right;font-size:1.35rem;font-weight:700;width:30%}
+.chg{text-align:right;font-size:.95rem;font-weight:600;width:42%}
+.chg .pill{display:inline-block;min-width:4.6rem;text-align:right;padding:.12rem .45rem;color:#fff;margin-left:.4rem}
+.up{color:var(--up)}.dn2{color:var(--down)}
+.pill.up{background:var(--up);color:#fff}.pill.dn2{background:var(--down);color:#fff}
+/* Traffic */
+.ti{padding:.4rem 0;border-bottom:1px solid var(--border-light);font-size:.92rem;line-height:1.35}
+.ti:last-child{border-bottom:none}
+.ti b{display:inline-block;font-size:.7rem;color:#fff;background:var(--urgent-red);padding:.05rem .35rem;margin-right:.4rem;vertical-align:.08rem}
+.ti.ok b{background:var(--down)}
+.tm{font-size:.72rem;color:var(--text-muted)}
+.tmap{float:right;max-width:38%;max-height:6.2rem;margin:.4rem 0 .3rem .7rem;border:1px solid var(--border-light)}
+/* Footer */
+.footer-bar{height:9%;min-height:3.3rem;-webkit-flex:none;flex:none;margin-top:.6rem;background:var(--bg-card);border:1px solid var(--border-light);border-left:5px solid var(--urgent-red);padding:0 1rem;display:table;width:100%}
+.fc{display:table-cell;vertical-align:middle}
+.alert-badge{display:inline-block;vertical-align:middle;background:var(--urgent-red);color:#fff;font-size:.8rem;font-weight:700;padding:.15rem .5rem;margin-right:.7rem;white-space:nowrap}
+.alert-text{display:inline-block;vertical-align:middle;max-width:88%;font-size:.92rem;line-height:1.3;max-height:2.6em;overflow:hidden}
+.fcd{text-align:right;white-space:nowrap;width:8.5rem;font-size:.8rem;color:var(--text-muted)}
+/* Settings */
+#panel{display:none;position:absolute;left:4%;top:3%;width:92%;height:94%;background:#fff;border-radius:14px;padding:18px;z-index:9;overflow:auto;box-shadow:0 0 0 2000px rgba(0,0,0,.5);color:#141413;font-size:16px}
 #panel h3{margin:14px 0 6px}
-#panel input,#panel select{font-size:16px;padding:7px;border:1px solid #bbb;border-radius:8px}
-#panel button{font-size:15px;padding:7px 12px;margin:3px;border:0;border-radius:8px;background:#3e5a52;color:#fff}
+#panel input,#panel select{font-size:16px;padding:7px;border:1px solid #bbb;border-radius:6px}
+#panel button{font-size:15px;padding:7px 12px;margin:3px;border:0;border-radius:6px;background:#141413;color:#fff}
 #panel button.x{background:#999}
 .hit{padding:7px 0;border-bottom:1px solid #eee;font-size:15px}
 .hint{font-size:12px;color:#888}
+#diag{font-size:13px;line-height:1.6;white-space:pre-wrap}
 </style>
 </head>
 <body>
-<div id="app">
- <div class="hero" id="hero">
-  <div class="shade"></div>
-  <div class="clock">
-   <div class="brand">&#128008; 出門前睇一眼</div>
-   <div class="time"><span id="hm">--:--</span><small id="sec"></small></div>
-   <div class="date" id="date"></div>
-   <div class="lunar" id="lunar"></div>
+<div class="dashboard">
+ <header class="header-bar" id="hdr">
+  <div class="hc wx-cell" id="cellW">
+   <span class="cat" id="cat"></span><svg class="wicon" id="wicon" viewBox="0 0 24 24"></svg><span class="wtemp tabular" id="wtemp">--°</span><div class="wmeta"><div class="wloc" id="wloc">屯門 · 香港天文台</div><div class="tabular" id="whl">--</div><div class="tabular" id="whu">--</div></div><div class="moon"><div id="moonsvg"></div><div id="moonname"></div></div>
   </div>
-  <div class="btns"><span class="btn" id="bRef">&#8635;</span><span class="btn" id="bDim">&#9790;</span><span class="btn" id="bSet">&#9881;</span></div>
-  <div class="wx">
-   <div class="wloc" id="wloc">香港天文台 · 屯門</div>
-   <div class="wx-top"><div class="wi" id="wi">--</div><div class="wt" id="wt">--&deg;</div><div class="wr" id="wr"></div></div>
-   <div class="wnote" id="wnote"></div>
+  <div class="hc cal-cell" id="cellC">
+   <div class="cal"><div class="cal-top"><span id="calYM"></span><span id="calEn"></span></div><div class="cal-body"><div class="cal-num tabular" id="calNum">1</div><div class="cal-info"><div class="cal-wd" id="calWd"></div><div class="cal-lunar" id="calLunar"></div><div class="cal-lunar" id="calYear"></div><div class="cal-hol" id="calHol"></div></div></div></div>
   </div>
- </div>
- <div class="main">
-  <div class="col" id="colBus"><div class="ch">&#128652; 巴士 <span id="busUp"></span></div><div id="bus"></div></div>
-  <div class="col" id="colLrt"><div class="ch">&#128649; 輕鐵 <span id="lrUp"></span></div><div id="lrt"></div></div>
- </div>
- <div class="ticker"><b>天文台</b><span id="tick">載入中…</span></div>
+  <div class="hc clk-cell" id="cellK"><span class="flip" id="flip"></span><span class="clock-sec tabular" id="sec">00</span></div>
+  <span class="gear" id="bSet">&#9881;</span>
+ </header>
+ <main class="main-grid">
+  <section class="col col-left">
+   <div class="panel p-bus"><div class="ph"><div class="pt">巴士<span class="en">BUS</span></div><div class="ps tabular" id="busUp"></div></div><div class="pb" id="bus"></div></div>
+   <div class="panel p-stk"><div class="ph"><div class="pt">美股<span class="en">US STOCKS</span></div><div class="ps tabular" id="stkUp"></div></div><div class="pb" id="stk"></div></div>
+  </section>
+  <section class="col col-right">
+   <div class="panel p-lrt"><div class="ph"><div class="pt">輕鐵<span class="en">LRT</span></div><div class="ps tabular" id="lrUp"></div></div><div class="pb" id="lrt"></div></div>
+   <div class="panel p-trf"><div class="ph"><div class="pt">屯門區交通<span class="en">TRAFFIC</span></div><div class="ps tabular" id="trfUp"></div></div><div class="pb" id="trf"></div></div>
+  </section>
+ </main>
+ <footer class="footer-bar">
+  <div class="fc"><span class="alert-badge">天文台</span><span class="alert-text" id="tick">載入中…</span></div>
+ </footer>
 </div>
 <div id="panel"></div>
 
 <script>
 (function(){
-var KEY='transit_dash_v3',BGKEY='transit_bg_v2';
+var KEY='transit_dash_v4',BGKEY='transit_bg_v2',THEMEKEY='dashboardTheme';
 var KMB='https://data.etabus.gov.hk/v1/transport/kmb/';
 var LRT='https://rt.data.gov.hk/v1/transport/mtr/lrt/getSchedule?station_id=';
 var HKO='https://data.weather.gov.hk/weatherAPI/opendata/weather.php?lang=tc&dataType=';
 var LUNAR='https://data.weather.gov.hk/weatherAPI/opendata/lunardate.php?date=';
-var REFRESH=30000;
+var STN='https://resource.data.one.gov.hk/td/en/specialtrafficnews.xml';
+var TMAP='https://resource.data.one.gov.hk/td/jss/sj5.tc.png';
+var PROXIES=['https://api.allorigins.win/raw?disableCache=true&url=','https://corsproxy.io/?'];
+var REFRESH=30;
 
 var DEFAULT={
  place:'屯門',
  bus:[{route:'A34',dir:'outbound',kw:'大興體育館'},{route:'A36',dir:'outbound',kw:'紅橋'}],
- lrt:[{id:'80',name:'澤豐'}]
+ lrt:[{id:'80',name:'澤豐'}],order:'wck',cat:false,
+ stocks:['NVDA','AAPL','TSLA','MSFT'],fkey:'',
+ tkw:'屯門,青山公路,屯赤,三號幹線,青嶼,小欖,掃管笏,藍地,洪水橋'
 };
 var cfg;
-try{cfg=JSON.parse(localStorage.getItem(KEY))||DEFAULT;}catch(e){cfg=DEFAULT;}
+try{cfg=JSON.parse(localStorage.getItem(KEY))||JSON.parse(localStorage.getItem('transit_dash_v3'))||DEFAULT;}catch(e){cfg=DEFAULT;}
+for(var dk in DEFAULT){if(cfg[dk]===undefined)cfg[dk]=DEFAULT[dk];}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(cfg));}catch(e){}}
 function $(id){return document.getElementById(id);}
 function pad(n){return n<10?'0'+n:''+n;}
-function get(url,ok,fail){
+function hkNow(){var d=new Date();return new Date(d.getTime()+(d.getTimezoneOffset()+480)*60000);}
+function hhmm(){var d=hkNow();return pad(d.getHours())+':'+pad(d.getMinutes());}
+function fit(){var s=Math.min(window.innerWidth/1024,window.innerHeight/740);document.documentElement.style.fontSize=(16*s)+'px';}
+window.addEventListener('resize',fit);fit();
+
+/* 網絡：直連失敗會自動經中介重試 */
+function rawGet(url,asText,ok,fail){
  var x=new XMLHttpRequest();
  x.open('GET',url,true);x.timeout=20000;
  x.onreadystatechange=function(){
   if(x.readyState!==4)return;
-  if(x.status>=200&&x.status<300){try{ok(JSON.parse(x.responseText));}catch(e){fail&&fail('資料格式');}}
-  else{fail&&fail(x.status||'網絡');}
+  if(x.status>=200&&x.status<300){
+   if(asText){ok(x.responseText);return;}
+   try{ok(JSON.parse(x.responseText));}catch(e){fail&&fail('資料格式');}
+  }else{fail&&fail(x.status||'網絡');}
  };
  x.ontimeout=function(){fail&&fail('逾時');};
  x.send();
 }
-function hkNow(){var d=new Date();return new Date(d.getTime()+(d.getTimezoneOffset()+480)*60000);}
-function hhmm(){var d=hkNow();return pad(d.getHours())+':'+pad(d.getMinutes());}
+function get(url,ok,fail){rawGet(url,false,ok,fail);}
+var modes={};
+function xget(key,url,asText,ok,fail){
+ function attempt(m){
+  var u=m===0?url:PROXIES[m-1]+encodeURIComponent(url);
+  rawGet(u,asText,function(r){modes[key]=m;ok(r);},function(e){
+   if(m<PROXIES.length&&(e==='網絡'||e==='逾時'||e===403)){attempt(m+1);}else fail(e);
+  });
+ }
+ attempt(modes[key]||0);
+}
+function kget(url,ok,fail){xget('kmb',url,false,ok,fail);}
 
-/* 背景相 */
-var CAT='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 250" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b3a55"/><stop offset="1" stop-color="#d98c5f"/></linearGradient></defs><rect width="1000" height="250" fill="url(#g)"/><circle cx="640" cy="70" r="38" fill="#ffe9b8"/><rect y="205" width="1000" height="45" fill="#3a2a22"/><g fill="#14181f"><ellipse cx="480" cy="190" rx="52" ry="38"/><circle cx="480" cy="135" r="30"/><polygon points="454,118 460,88 476,110"/><polygon points="506,118 500,88 484,110"/><path d="M528 200 C590 205 600 150 565 140" stroke="#14181f" stroke-width="11" fill="none" stroke-linecap="round"/></g><circle cx="470" cy="135" r="4" fill="#ffd34d"/><circle cx="492" cy="135" r="4" fill="#ffd34d"/></svg>';
-function setBg(u){$('hero').style.backgroundImage='url("'+u+'")';}
+/* 顏色 */
+var LRC={'505':'#D2282E','507':'#007A3D','610':'#6B4423','614':'#0072CE','614P':'#D9558F','615':'#C99700','615P':'#2A4A9A','705':'#5E9E12','706':'#5E9E12','751':'#D96B16','751P':'#D96B16','761P':'#7B3F98'};
+var BUSC=['#1F7A3E','#0E6B7B','#7A4FB0','#B7641A','#C8382C'];
+function lrColor(r){return LRC[r]||'#555';}
+function busColor(r){var n=0;for(var i=0;i<r.length;i++)n+=r.charCodeAt(i);return BUSC[n%BUSC.length];}
+
+/* 翻頁鐘 */
+var digits=[];
+function mkDigit(){
+ var d=document.createElement('div');d.className='fd';
+ d.innerHTML='<div class="h t"><span>0</span></div><div class="h b"><span>0</span></div>';
+ d.t=d.firstChild.firstChild;d.b=d.lastChild.firstChild;d.v=null;return d;
+}
+function buildFlip(){
+ var f=$('flip');
+ for(var i=0;i<4;i++){
+  var d=mkDigit();digits.push(d);f.appendChild(d);
+  if(i===1){var c=document.createElement('div');c.className='colon';c.innerHTML='<i></i><i></i>';f.appendChild(c);}
+ }
+}
+function setDigit(d,v){
+ if(d.v===v)return;
+ var old=d.v;d.v=v;
+ if(old===null){d.t.innerHTML=v;d.b.innerHTML=v;return;}
+ d.t.innerHTML=v;
+ var a=document.createElement('div');a.className='h t ft';a.innerHTML='<span>'+old+'</span>';
+ var b=document.createElement('div');b.className='h b fb';b.innerHTML='<span>'+v+'</span>';
+ d.appendChild(a);d.appendChild(b);
+ setTimeout(function(){d.b.innerHTML=v;if(a.parentNode)d.removeChild(a);if(b.parentNode)d.removeChild(b);},650);
+}
+var WD=['星期日','星期一','星期二','星期三','星期四','星期五','星期六'];
+function tick(){
+ var d=hkNow(),h=pad(d.getHours()),m=pad(d.getMinutes());
+ setDigit(digits[0],h.charAt(0));setDigit(digits[1],h.charAt(1));setDigit(digits[2],m.charAt(0));setDigit(digits[3],m.charAt(1));
+ $('sec').innerHTML=pad(d.getSeconds());
+ drawCal(d);
+ if(d.getHours()===0&&d.getMinutes()===0&&d.getSeconds()<2){loadLunar();drawMoon();}
+ if(d.getHours()===3&&d.getMinutes()===30&&d.getSeconds()<2)location.reload();
+}
+
+/* 日曆（香港傳統日曆格式）+ 農曆 + 公眾假期 */
+var lunarDay='',hol={},EN=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+function drawCal(d){
+ var key=d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate());
+ $('calYM').innerHTML=d.getFullYear()+'年'+(d.getMonth()+1)+'月';
+ $('calEn').innerHTML=EN[d.getMonth()];
+ $('calNum').innerHTML=d.getDate();
+ $('calWd').innerHTML=WD[d.getDay()];
+ var red=d.getDay()===0||!!hol[key];
+ $('calNum').className='cal-num tabular'+(red?' red':'');
+ $('calHol').innerHTML=hol[key]||'';
+}
+function loadLunar(){
+ var d=hkNow(),ds=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+ if(lunarDay!==ds){
+  get(LUNAR+ds,function(r){lunarDay=ds;$('calLunar').innerHTML='農曆 '+(r.LunarDate||'');$('calYear').innerHTML=String(r.LunarYear||'').replace('，',' · ');});
+ }
+ if(!hol.loaded){
+  xget('hol','https://www.1823.gov.hk/common/ical/tc.json',false,function(r){
+   try{var ev=r.vcalendar[0].vevent;for(var i=0;i<ev.length;i++){var k=ev[i].dtstart[0];hol[String(k).replace(/-/g,'').substr(0,8)]=ev[i].summary;}hol.loaded=1;drawCal(hkNow());}catch(e){}
+  },function(){});
+ }
+}
+
+/* 月相（本機天文計算） */
+function moonInfo(){
+ var jd=Date.now()/86400000+2440587.5;
+ var age=((jd-2451550.1)/29.530588853)%1;if(age<0)age+=1;
+ var ill=(1-Math.cos(2*Math.PI*age))/2;
+ var n;
+ if(age<0.03||age>=0.97)n='新月';else if(age<0.22)n='眉月';else if(age<0.28)n='上弦月';else if(age<0.47)n='盈凸月';else if(age<0.53)n='滿月';else if(age<0.72)n='虧凸月';else if(age<0.78)n='下弦月';else n='殘月';
+ return {age:age,ill:ill,name:n};
+}
+function drawMoon(){
+ var m=moonInfo(),p=m.age<=0.5?m.age:1-m.age,k=Math.cos(2*Math.PI*p),rx=Math.abs(k)*10;
+ var sweep=k>0?0:1;
+ var lit='M12 2 A10 10 0 0 1 12 22 A'+rx.toFixed(2)+' 10 0 0 '+sweep+' 12 2 Z';
+ var flip=m.age>0.5?' transform="translate(24,0) scale(-1,1)"':'';
+ $('moonsvg').innerHTML='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#3A3A38" stroke="#8C8A84" stroke-width="0.8"/><path d="'+lit+'" fill="#F4E9C1"'+flip+'/></svg>';
+ $('moonname').innerHTML=m.name+' '+Math.round(m.ill*100)+'%';
+}
+
+/* 背景相（貓相縮圖） */
+var CAT='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b3a55"/><stop offset="1" stop-color="#d98c5f"/></linearGradient></defs><rect width="120" height="120" fill="url(#g)"/><circle cx="88" cy="28" r="12" fill="#ffe9b8"/><rect y="100" width="120" height="20" fill="#3a2a22"/><g fill="#14181f"><ellipse cx="55" cy="92" rx="26" ry="20"/><circle cx="55" cy="60" r="17"/><polygon points="41,50 44,30 55,44"/><polygon points="69,50 66,30 55,44"/><path d="M78 98 C100 100 104 74 90 70" stroke="#14181f" stroke-width="6" fill="none" stroke-linecap="round"/></g><circle cx="49" cy="60" r="2.5" fill="#ffd34d"/><circle cx="61" cy="60" r="2.5" fill="#ffd34d"/></svg>';
+function setBg(u){$('cat').style.backgroundImage='url("'+u+'")';}
 function initBg(){
  var s=null;try{s=localStorage.getItem(BGKEY);}catch(e){}
  if(s){setBg(s);return;}
@@ -138,10 +312,10 @@ function pickBg(file){
  r.onload=function(){
   var im=new Image();
   im.onload=function(){
-   var s=1400/im.width;if(s>1)s=1;
+   var s=400/Math.max(im.width,im.height);if(s>1)s=1;
    var c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);
    c.getContext('2d').drawImage(im,0,0,c.width,c.height);
-   var u=c.toDataURL('image/jpeg',0.8);
+   var u=c.toDataURL('image/jpeg',0.85);
    try{localStorage.setItem(BGKEY,u);}catch(e){alert('相片太大，未能儲存');}
    setBg(u);
   };
@@ -150,42 +324,24 @@ function pickBg(file){
  r.readAsDataURL(file);
 }
 
-/* 時鐘／農曆 */
-var WD=['日','一','二','三','四','五','六'],lunarDay='';
-function loadLunar(){
- var d=hkNow(),ds=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
- if(lunarDay===ds)return;
- get(LUNAR+ds,function(r){
-  lunarDay=ds;
-  $('lunar').innerHTML='農曆 '+String(r.LunarYear||'').split('，')[0]+' '+(r.LunarDate||'');
- });
-}
-function tick(){
- var d=hkNow();
- $('hm').innerHTML=pad(d.getHours())+':'+pad(d.getMinutes());
- $('sec').innerHTML=pad(d.getSeconds());
- $('date').innerHTML=d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日 星期'+WD[d.getDay()];
- if(d.getHours()===0&&d.getMinutes()===0&&d.getSeconds()<2)loadLunar();
- if(d.getHours()===3&&d.getMinutes()===30&&d.getSeconds()<2)location.reload();
-}
-setInterval(tick,1000);tick();
-
-/* 分鐘顯示 */
-function etaHtml(list,fallback){
- if(!list.length)return '<span class="none">'+(fallback||'暫無班次')+'</span>';
+/* ETA 顯示 */
+function etaHtml(list,fb){
+ if(!list.length)return '<span class="none">'+(fb||'暫無班次')+'</span>';
  var a=list[0],h;
- if(a<=0)h='<span class="big soon">即將</span>';
- else h='<span class="big">'+a+'<u>分</u></span>';
- for(var i=1;i<list.length&&i<3;i++){h+='<span class="nx">'+(list[i]<=0?'即將':list[i]+'分')+'</span>';}
+ if(a<=0)h='<span class="ep urgent">即將</span>';
+ else h='<span class="ep">'+a+'</span><span class="eu">分</span>';
+ var rest=[];
+ for(var i=1;i<list.length&&i<3;i++)rest.push(list[i]<=0?'即將':list[i]+'分');
+ if(rest.length)h+='<span class="en2">'+rest.join(' / ')+'</span>';
  return h;
 }
 
-/* 巴士：按「路線＋方向＋站名」自動搵站ID，唔使下載成個站名清單 */
+/* 巴士 */
 function resolveIds(it,cb,fail){
  var ck='ids3_'+it.route+'_'+it.dir+'_'+it.kw,c=null;
  try{c=JSON.parse(localStorage.getItem(ck));}catch(e){}
  if(c&&c.length){cb(c);return;}
- get(KMB+'route-stop/'+it.route+'/'+it.dir+'/1',function(r){
+ kget(KMB+'route-stop/'+it.route+'/'+it.dir+'/1',function(r){
   var a=r.data||[];
   if(!a.length){fail('路線或方向無資料');return;}
   var q=a.slice(0),found=[],active=0,failed=0;
@@ -193,35 +349,32 @@ function resolveIds(it,cb,fail){
    if(!q.length){
     if(active===0){
      if(found.length){try{localStorage.setItem(ck,JSON.stringify(found));}catch(e){}cb(found);}
-     else if(failed>a.length/2)fail('站名查詢失敗，請重試');
+     else if(failed>a.length/2)fail('站名查詢失敗，請按 ↻ 重試');
      else fail('此方向找不到站名「'+it.kw+'」');
     }
     return;
    }
    var s=q.shift();active++;
-   get(KMB+'stop/'+s.stop,function(x){
+   kget(KMB+'stop/'+s.stop,function(x){
     if(x.data&&x.data.name_tc&&x.data.name_tc.indexOf(it.kw)>=0)found.push(x.data.stop);
     active--;next();
    },function(){failed++;active--;next();});
   }
-  for(var w=0;w<6;w++)next();
- },function(e){fail('路線查詢失敗 ('+e+')');});
+  for(var w=0;w<5;w++)next();
+ },function(e){fail('路線查詢失敗 ('+e+')，請到設定按「測試連線」');});
 }
 function loadBus(){
  var el=$('bus');
- if(!cfg.bus.length){el.innerHTML='<div class="empty">未設定巴士，按 &#9881; 加入。</div>';return;}
+ if(!cfg.bus.length){el.innerHTML='<div class="empty">未設定巴士，按右上 &#9881; 加入。</div>';return;}
  var out=[],done=0;
- function finish(){
-  if(done<cfg.bus.length)return;
-  el.innerHTML=out.join('');$('busUp').innerHTML=hhmm()+' 更新';
- }
+ function finish(){if(done<cfg.bus.length)return;el.innerHTML=out.join('');$('busUp').innerHTML=hhmm()+' 更新';}
  for(var i=0;i<cfg.bus.length;i++){(function(i){
-  var s=cfg.bus[i],want=s.dir==='inbound'?'I':'O';
-  var head='<div class="stn">'+s.kw+'　'+(s.dir==='inbound'?'回程':'去程')+'</div>';
+  var s=cfg.bus[i],want=s.dir==='inbound'?'I':'O',col=busColor(s.route);
+  var head='<div class="stop-name">'+s.kw+'</div><span class="dir-tag">'+(s.dir==='inbound'?'回程':'去程')+'</span>';
   resolveIds(s,function(ids){
    var rows=[],p=ids.length;
    for(var q=0;q<ids.length;q++){
-    get(KMB+'stop-eta/'+ids[q],function(r){rows=rows.concat(r.data||[]);if(--p===0)draw();},function(){if(--p===0)draw();});
+    kget(KMB+'stop-eta/'+ids[q],function(r){rows=rows.concat(r.data||[]);if(--p===0)draw();},function(){if(--p===0)draw();});
    }
    function draw(){
     var g={},order=[];
@@ -233,19 +386,19 @@ function loadBus(){
      var m=e.eta?Math.floor((new Date(e.eta).getTime()-Date.now())/60000):null;
      if(m!==null&&!isNaN(m))g[key].t.push(m);else if(e.rmk_tc)g[key].rmk=e.rmk_tc;
     }
-    var h=head;
-    if(!order.length)h+='<div class="row"><span class="rt">'+s.route+'</span><div class="mid"><div class="dest">暫時沒有班次</div></div></div>';
+    var h='<div class="grp">'+head;
+    if(!order.length)h+='<div class="rr"><div class="rb"><span class="badge" style="background:'+col+'">'+s.route+'</span></div><div class="rd"><div class="dn">暫時沒有班次</div></div></div>';
     for(var j=0;j<order.length;j++){
      var o=g[order[j]];
-     h+='<div class="row"><span class="rt">'+s.route+'</span><div class="mid"><div class="dest">往 '+o.dest+'</div></div><div class="eta">'+etaHtml(o.t,o.rmk)+'</div></div>';
+     h+='<div class="rr"><div class="rb"><span class="badge tabular" style="background:'+col+'">'+s.route+'</span></div><div class="rd"><div class="dn">往 '+o.dest+'</div></div><div class="re tabular">'+etaHtml(o.t,o.rmk)+'</div></div>';
     }
-    out[i]=h;done++;finish();
+    out[i]=h+'</div>';done++;finish();
    }
-  },function(msg){out[i]=head+'<div class="err">'+msg+'</div>';done++;finish();});
+  },function(msg){out[i]='<div class="grp">'+head+'<div class="err">'+msg+'</div></div>';done++;finish();});
  })(i);}
 }
 
-/* 輕鐵：同路線＋目的地合併，大字顯示分鐘 */
+/* 輕鐵 */
 function lrMin(t){
  if(!t)return null;
  var m=String(t).match(/(\d+)/);
@@ -257,11 +410,11 @@ function loadLrt(){
  var el=$('lrt');
  if(!cfg.lrt.length){el.innerHTML='<div class="empty">未設定輕鐵站</div>';return;}
  var out=[],done=0;
- function finish(){if(done<cfg.lrt.length)return;el.innerHTML=out.join('');$('lrUp').innerHTML=hhmm()+' 更新';}
+ function finish(){if(done<cfg.lrt.length)return;el.innerHTML=out.join('');$('lrUp').innerHTML=(cfg.lrt[0].name?cfg.lrt[0].name+'站 · ':'')+hhmm()+' 更新';}
  for(var i=0;i<cfg.lrt.length;i++){(function(i){
   var s=cfg.lrt[i];
   get(LRT+s.id,function(r){
-   var h='<div class="stn">'+(s.name||('站 '+s.id))+'站</div>';
+   var h='';
    var pl=r.platform_list||[],g={},order=[];
    for(var a=0;a<pl.length;a++){
     var rl=pl[a].route_list||[];
@@ -273,83 +426,168 @@ function loadLrt(){
    }
    order.sort(function(p,q){var a1=g[p].t.length?g[p].t[0]:999,b1=g[q].t.length?g[q].t[0]:999;return a1-b1;});
    if(!order.length)h+='<div class="empty">暫時沒有班次資料</div>';
-   for(var j=0;j<order.length&&j<5;j++){
+   for(var j=0;j<order.length&&j<4;j++){
     var o=g[order[j]];
-    h+='<div class="row"><span class="rt lr">'+o.route+'</span><div class="mid"><div class="dest">往 '+o.dest+'</div><div class="sub">月台 '+o.pf+'</div></div><div class="eta">'+etaHtml(o.t)+'</div></div>';
+    h+='<div class="lrow"><div class="rr"><div class="rb"><span class="badge tabular" style="background:'+lrColor(o.route)+'">'+o.route+'</span></div><div class="rd"><div class="dn">往 '+o.dest+'</div><span class="pf">月台 '+o.pf+'</span></div><div class="re tabular">'+etaHtml(o.t)+'</div></div></div>';
    }
    out[i]=h;done++;finish();
   },function(e){out[i]='<div class="err">輕鐵資料讀取失敗 ('+e+')</div>';done++;finish();});
  })(i);}
 }
 
-/* 天氣：香港天文台 */
-var ICON={50:'☀️',51:'🌤',52:'⛅',53:'🌦',54:'🌦',60:'☁️',61:'☁️',62:'🌦',63:'🌧',64:'🌧',65:'⛈',70:'🌙',71:'🌙',72:'🌙',73:'🌙',74:'🌙',75:'🌙',76:'☁️',77:'🌙',80:'💨',83:'🌫',84:'🌫',85:'🌫'};
-var RAINY={53:1,54:1,62:1,63:1,64:1,65:1};
-var wState={ic:0,psr:''};
+/* 美股 */
+function fmtP(n){return (Math.round(n*100)/100).toFixed(2);}
+function stockRow(sym,c,pc){
+ if(c===null||isNaN(c))return '<div class="st"><div class="sym">'+sym+'</div><div class="px none">—</div><div class="chg"></div></div>';
+ var d=pc?c-pc:0,dp=pc?d/pc*100:0,cls=d>=0?'up':'dn2',sg=d>=0?'+':'';
+ return '<div class="st tabular"><div class="sym">'+sym+'</div><div class="px">'+fmtP(c)+'</div><div class="chg '+cls+'">'+sg+fmtP(d)+'<span class="pill '+cls+'">'+sg+fmtP(dp)+'%</span></div></div>';
+}
+function loadStocks(){
+ var el=$('stk'),syms=cfg.stocks||[];
+ if(!syms.length){el.innerHTML='<div class="empty">未設定股票，按 &#9881; 加入（2-4 隻）。</div>';return;}
+ var out=[],done=0,nokey=false;
+ function finish(){if(done<syms.length)return;el.innerHTML=out.join('')+(nokey?'<div class="tm" style="padding:.3rem 0">如無數據，請在設定填入 Finnhub 免費 API Key。</div>':'');$('stkUp').innerHTML=hhmm()+' 更新';}
+ for(var i=0;i<syms.length;i++){(function(i){
+  var sym=syms[i];
+  function fail(){out[i]=stockRow(sym,null);nokey=true;done++;finish();}
+  if(cfg.fkey){
+   xget('fh','https://finnhub.io/api/v1/quote?symbol='+sym+'&token='+cfg.fkey,false,function(r){
+    out[i]=(r&&r.c)?stockRow(sym,r.c,r.pc):stockRow(sym,null);done++;finish();
+   },fail);
+  }else{
+   var d=new Date(Date.now()-12*86400000),d2=new Date(Date.now()+86400000);
+   function ds(x){return x.getUTCFullYear()+pad(x.getUTCMonth()+1)+pad(x.getUTCDate());}
+   xget('stooq','https://stooq.com/q/d/l/?s='+sym.toLowerCase()+'.us&i=d&d1='+ds(d)+'&d2='+ds(d2),true,function(t){
+    var ls=String(t).replace(/\s+$/,'').split('\n');
+    if(ls.length<3){fail();return;}
+    var a=ls[ls.length-1].split(','),b=ls[ls.length-2].split(',');
+    var c=parseFloat(a[4]),pc=parseFloat(b[4]);
+    if(isNaN(c)){fail();return;}
+    out[i]=stockRow(sym,c,pc);done++;finish();
+   },fail);
+  }
+ })(i);}
+}
+
+/* 屯門區交通（運輸署特別交通消息） */
+function loadTraffic(){
+ var el=$('trf'),kws=String(cfg.tkw||'').split(/[,，]/),hits=[];
+ var img='<img class="tmap" src="'+TMAP+'?t='+Date.now()+'" onerror="this.style.display=\'none\'" alt="">';
+ xget('stn',STN,true,function(t){
+  var xml;
+  try{xml=new DOMParser().parseFromString(t,'text/xml');}catch(e){el.innerHTML='<div class="err">交通消息格式錯誤</div>';return;}
+  var ms=xml.getElementsByTagName('message');
+  for(var i=0;i<ms.length;i++){
+   var lines=(ms[i].textContent||'').split(/\n/),cj=[];
+   for(var j=0;j<lines.length;j++){var L=lines[j].replace(/^\s+|\s+$/g,'');if(L&&/[\u4e00-\u9fff]/.test(L)&&!/^\d{4}\/\d+\/\d+/.test(L))cj.push(L);}
+   if(!cj.length)continue;
+   var all=cj.join('');
+   for(var k=0;k<kws.length;k++){if(kws[k]&&all.indexOf(kws[k])>=0){hits.push(cj[0]);break;}}
+  }
+  var h=img;
+  if(!hits.length)h+='<div class="ti ok"><b>正常</b>暫時沒有屯門區特別交通消息</div>';
+  for(var n=0;n<hits.length&&n<3;n++){var s=hits[n];if(s.length>70)s=s.substr(0,70)+'…';h+='<div class="ti"><b>消息</b>'+s+'</div>';}
+  h+='<div class="tm" style="clear:both;padding-top:.3rem">圖：屯門公路（南行）近屯門新墟 · 運輸署</div>';
+  el.innerHTML=h;$('trfUp').innerHTML=hhmm()+' 更新';
+ },function(e){el.innerHTML='<div class="err">交通消息讀取失敗 ('+e+')</div>';});
+}
+
+/* 天氣 */
+var ICONS={
+ sun:'<circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/>',
+ cloud:'<path d="M18 18H7a4.5 4.5 0 1 1 1-8.9A6 6 0 0 1 19.5 11 3.5 3.5 0 0 1 18 18z"/>',
+ rain:'<path d="M18 14H7a4.5 4.5 0 1 1 1-8.9A6 6 0 0 1 19.5 7 3.5 3.5 0 0 1 18 14z"/><path d="M8 17l-1 3M12 17l-1 3M16 17l-1 3"/>',
+ night:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>'
+};
+function iconFor(c){
+ if(c>=62&&c<=65||c===53||c===54)return 'rain';
+ if(c>=70&&c<=77)return c===76?'cloud':'night';
+ if(c===50||c===51||c===52)return 'sun';
+ return 'cloud';
+}
+var wS={};
 function loadWeather(){
  get(HKO+'rhrread',function(r){
   var tl=(r.temperature&&r.temperature.data)||[],t=null,used='';
   for(var i=0;i<tl.length;i++){if(tl[i].place.indexOf(cfg.place)>=0){t=tl[i].value;used=tl[i].place;break;}}
   if(t===null){for(var j=0;j<tl.length;j++){if(tl[j].place.indexOf('天文台')>=0){t=tl[j].value;used=tl[j].place+'（找不到'+cfg.place+'）';break;}}}
   if(t===null&&tl.length){t=tl[0].value;used=tl[0].place;}
-  var ic=(r.icon&&r.icon[0])||0;wState.ic=ic;
-  var hu=(r.humidity&&r.humidity.data&&r.humidity.data[0])?r.humidity.data[0].value:'--';
-  var uv=(r.uvindex&&r.uvindex.data&&r.uvindex.data[0])?r.uvindex.data[0].value:'';
-  $('wloc').innerHTML='香港天文台 · '+used+' · '+hhmm();
-  $('wt').innerHTML=(t===null?'--':t)+'&deg;';
-  $('wi').innerHTML=ICON[ic]||'🌡';
-  wState.hu=hu;wState.uv=uv;drawWr();
+  var ic=(r.icon&&r.icon[0])||0;
+  wS.hu=(r.humidity&&r.humidity.data&&r.humidity.data[0])?r.humidity.data[0].value:'--';
+  wS.uv=(r.uvindex&&r.uvindex.data&&r.uvindex.data[0])?r.uvindex.data[0].value:'';
+  $('wicon').innerHTML=ICONS[iconFor(ic)];
+  $('wtemp').innerHTML=(t===null?'--':t)+'°C';
+  $('wloc').innerHTML=used+' · 香港天文台';
+  drawW();
   var w=r.warningMessage;
-  window._warn=(w&&w.length)?'⚠ '+(w instanceof Array?w.join('；'):w):'';
+  window._warn=(w&&w.length)?(w instanceof Array?w.join('；'):w):'';
   showTick();
  });
  get(HKO+'fnd',function(r){
   var f=r.weatherForecast&&r.weatherForecast[0];
-  if(f){wState.hi=f.forecastMaxtemp.value;wState.lo=f.forecastMintemp.value;wState.psr=f.PSR||'';drawWr();}
+  if(f){wS.hi=f.forecastMaxtemp.value;wS.lo=f.forecastMintemp.value;wS.psr=f.PSR||'';drawW();}
  });
  get(HKO+'flw',function(r){window._flw=(r.forecastDesc||'').replace(/\s+/g,' ');showTick();});
 }
-function drawWr(){
- var h='';
- if(wState.hi!==undefined)h+='高 '+wState.hi+'° 低 '+wState.lo+'°<br>';
- h+='濕度 '+(wState.hu||'--')+'%'+(wState.uv!==''&&wState.uv!==undefined?' · UV '+wState.uv:'');
- $('wr').innerHTML=h;
- var rain=RAINY[wState.ic]||wState.psr==='高'||wState.psr==='中高';
- $('wnote').innerHTML=rain?'🌂 可能有雨，記得帶遮':'';
+function drawW(){
+ $('whl').innerHTML=wS.hi!==undefined?'高 '+wS.hi+'° / 低 '+wS.lo+'°'+((wS.psr==='高'||wS.psr==='中高')?' · 帶遮':''):'--';
+ $('whu').innerHTML='濕度 '+(wS.hu||'--')+'%'+(wS.uv!==''&&wS.uv!==undefined?' · UV '+wS.uv:'');
 }
-function showTick(){$('tick').innerHTML=(window._warn?window._warn+'　':'')+(window._flw||'');}
+function showTick(){$('tick').innerHTML=(window._warn?window._warn+' ':'')+(window._flw||'');}
 
 /* 設定 */
-function dirSel(i,v){return '<select data-f="dir" data-i="'+i+'"><option value="outbound"'+(v==='outbound'?' selected':'')+'>去程 (outbound)</option><option value="inbound"'+(v==='inbound'?' selected':'')+'>回程 (inbound)</option></select>';}
+function dirSel(i,v){return '<select data-f="dir" data-i="'+i+'"><option value="outbound"'+(v==='outbound'?' selected':'')+'>去程</option><option value="inbound"'+(v==='inbound'?' selected':'')+'>回程</option></select>';}
+function diag(){
+ var d=$('diag');d.innerHTML='測試中…';
+ var lines=[];
+ function add(n,ok,e){lines.push((ok?'OK  ':'失敗 ')+n+(ok?'':' ('+e+')'));d.innerHTML=lines.join('\n');}
+ get(LRT+'80',function(){add('輕鐵 API',1);},function(e){add('輕鐵 API',0,e);});
+ get(HKO+'flw',function(){add('天文台 API',1);},function(e){add('天文台 API',0,e);});
+ rawGet(STN,true,function(){add('運輸署交通消息 直連',1);},function(e){add('運輸署交通消息 直連',0,e);});
+ get(KMB+'route/A34/outbound/1',function(){add('九巴 直連',1);},function(e){add('九巴 直連',0,e);});
+ get(PROXIES[0]+encodeURIComponent(KMB+'route/A34/outbound/1'),function(){add('九巴 經中介1',1);},function(e){add('九巴 經中介1',0,e);});
+ get(PROXIES[1]+encodeURIComponent(KMB+'route/A34/outbound/1'),function(){add('九巴 經中介2',1);},function(e){add('九巴 經中介2',0,e);});
+}
 function panel(){
  var p=$('panel');
  var h='<div style="float:right"><button class="x" id="pc">關閉</button></div><h2>設定</h2>';
- h+='<h3>背景相</h3><input type="file" id="bgf" accept="image/*"> <button class="x" id="bgr">還原預設貓咪</button><div class="hint">揀相會縮細後儲存喺 iPad。</div>';
- h+='<h3>天氣地區（香港天文台氣溫站）</h3><input id="pl" value="'+cfg.place+'" style="width:120px"> <span class="hint">例如：屯門、元朗公園、沙田、香港天文台</span>';
+ h+='<h3>版面與外觀</h3><div class="hit">排列：<select id="od"><option value="wck"'+(cfg.order==='wck'?' selected':'')+'>天氣 ｜ 日曆 ｜ 時鐘（時鐘最右）</option><option value="kcw"'+(cfg.order==='kcw'?' selected':'')+'>時鐘 ｜ 日曆 ｜ 天氣</option></select></div><div class="hit"><button id="bth">切換深色／淺色</button> <button id="brf">立即重新整理</button> <label><input type="checkbox" id="ct"'+(cfg.cat?' checked':'')+'> 顯示貓相頭像</label></div>';
+ h+='<h3>貓相</h3><input type="file" id="bgf" accept="image/*"> <button class="x" id="bgr">還原預設</button>';
+ h+='<h3>天氣地區（天文台氣溫站）</h3><input id="pl" value="'+cfg.place+'" style="width:120px"> <span class="hint">例如：屯門、元朗公園、沙田</span>';
  h+='<h3>巴士（九巴／龍運）</h3>';
  for(var i=0;i<cfg.bus.length;i++){
   var s=cfg.bus[i];
   h+='<div class="hit">路線 <input data-f="route" data-i="'+i+'" value="'+s.route+'" style="width:70px"> 站名 <input data-f="kw" data-i="'+i+'" value="'+s.kw+'" style="width:140px"> '+dirSel(i,s.dir)+' <button class="x" data-del="'+i+'">移除</button></div>';
  }
  h+='<div class="hit">新增：路線 <input id="nr" style="width:70px"> 站名 <input id="nk" style="width:140px"> <select id="nd"><option value="outbound">去程</option><option value="inbound">回程</option></select> <button id="na">加入</button></div>';
- h+='<div class="hint">去程／回程以九巴資料為準。如果結果方向相反，轉一轉就得。</div>';
  h+='<h3>輕鐵站</h3>';
  for(var j=0;j<cfg.lrt.length;j++){h+='<div class="hit">'+(cfg.lrt[j].name||'')+' 站號 '+cfg.lrt[j].id+' <button class="x" data-dl="'+j+'">移除</button></div>';}
  h+='<div class="hit">站號 <input id="lid" style="width:80px"> 名稱 <input id="lnm" style="width:100px"> <button id="la">加入</button></div>';
+ h+='<h3>美股（建議 2–4 隻，用逗號分隔）</h3><input id="stk2" value="'+(cfg.stocks||[]).join(',')+'" style="width:260px">';
+ h+='<div class="hit">Finnhub API Key（選填）<input id="fk" value="'+(cfg.fkey||'')+'" style="width:260px"><div class="hint">免費申請：finnhub.io。未填會嘗試用 Stooq 日線收市價，可能失敗。Key 只存在這部 iPad。</div></div>';
+ h+='<h3>屯門區交通關鍵字</h3><input id="tk" value="'+cfg.tkw+'" style="width:95%"><div class="hint">運輸署特別交通消息中，包含任何關鍵字的消息會顯示。</div>';
+ h+='<h3>連線診斷</h3><button id="pd">測試連線</button><div id="diag"></div>';
  h+='<p><button id="ps">儲存並重新載入</button> <button class="x" id="pcl">清除站名快取</button></p>';
  p.innerHTML=h;p.style.display='block';
  $('pc').onclick=function(){p.style.display='none';};
+ $('pd').onclick=diag;
+ $('bth').onclick=toggleTheme;
+ $('brf').onclick=function(){p.style.display='none';refresh();};
  $('bgf').onchange=function(){if(this.files&&this.files[0])pickBg(this.files[0]);};
  $('bgr').onclick=function(){try{localStorage.removeItem(BGKEY);}catch(e){}initBg();};
  $('pcl').onclick=function(){try{for(var k=localStorage.length-1;k>=0;k--){var n=localStorage.key(k);if(n&&n.indexOf('ids3_')===0)localStorage.removeItem(n);}}catch(e){}alert('已清除');};
  $('ps').onclick=function(){
   cfg.place=$('pl').value||'屯門';
+  cfg.order=$('od').value;cfg.cat=$('ct').checked;
+  cfg.stocks=$('stk2').value.toUpperCase().replace(/\s/g,'').split(/[,，]/).filter(function(x){return x;}).slice(0,4);
+  cfg.fkey=$('fk').value.replace(/\s/g,'');
+  cfg.tkw=$('tk').value||DEFAULT.tkw;
   var ins=p.querySelectorAll('[data-f]');
   for(var i=0;i<ins.length;i++){
    var f=ins[i].getAttribute('data-f'),it=cfg.bus[ins[i].getAttribute('data-i')],v=ins[i].value.replace(/^\s+|\s+$/g,'');
    if(f==='route')v=v.toUpperCase();it[f]=v;
   }
-  save();p.style.display='none';refresh();
+  save();applyLayout();p.style.display='none';refresh();
  };
  $('na').onclick=function(){var r=$('nr').value.toUpperCase(),k=$('nk').value;if(r&&k){cfg.bus.push({route:r,dir:$('nd').value,kw:k});save();panel();}};
  $('la').onclick=function(){var v=$('lid').value.replace(/\D/g,'');if(v){cfg.lrt.push({id:v,name:$('lnm').value});save();panel();}};
@@ -360,13 +598,31 @@ function panel(){
  })(bs[k]);}
 }
 
-function refresh(){loadBus();loadLrt();loadWeather();loadLunar();}
-$('bRef').onclick=refresh;
+/* 主題／排列 */
+var dark=false;
+try{dark=localStorage.getItem(THEMEKEY)==='dark';}catch(e){}
+function applyTheme(){document.body.className=dark?'dark-theme':'';}
+function toggleTheme(){dark=!dark;applyTheme();try{localStorage.setItem(THEMEKEY,dark?'dark':'light');}catch(e){}}
+function applyLayout(){
+ var hd=$('hdr'),ids=cfg.order==='kcw'?['cellK','cellC','cellW']:['cellW','cellC','cellK'];
+ for(var i=0;i<3;i++)hd.insertBefore($(ids[i]),$('bSet'));
+ $('cat').style.display=cfg.cat?'inline-block':'none';
+}
+applyTheme();
+
+var cd=REFRESH;
+function refreshFast(){loadBus();loadLrt();cd=REFRESH;}
+function refresh(){refreshFast();loadWeather();loadLunar();loadStocks();loadTraffic();drawMoon();}
 $('bSet').onclick=panel;
-$('bDim').onclick=function(){document.body.className=(document.body.className==='dim')?'':'dim';};
-initBg();refresh();
-setInterval(function(){loadBus();loadLrt();},REFRESH);
-setInterval(loadWeather,600000);
+buildFlip();applyLayout();tick();initBg();refresh();
+var n=0;
+setInterval(function(){
+ tick();cd--;n++;
+ if(cd<=0)refreshFast();
+ if(n%60===0)loadStocks();
+ if(n%120===0)loadTraffic();
+ if(n%600===0){loadWeather();drawMoon();}
+},1000);
 })();
 </script>
 </body>
