@@ -329,6 +329,13 @@ function pickBg(file){
  r.readAsDataURL(file);
 }
 
+/* 時間解析（唔靠 Date 解析字串，並以伺服器時間為準，避免 iPad 時鐘誤差） */
+function parseTs(s){
+ var m=/^(\d+)-(\d+)-(\d+)T(\d+):(\d+):(\d+)(?:\.\d+)?(?:([+-])(\d+):(\d+)|Z)?$/.exec(String(s||''));
+ if(!m)return NaN;
+ var off=m[7]?(m[7]==='-'?-1:1)*(parseInt(m[8],10)*60+parseInt(m[9],10)):480;
+ return Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5],+m[6])-off*60000;
+}
 /* ETA 顯示 */
 function etaHtml(list,fb){
  if(!list.length)return '<span class="none">'+(fb||'暫無班次')+'</span>';
@@ -379,7 +386,7 @@ function loadBus(){
   resolveIds(s,function(ids){
    var rows=[],p=ids.length;
    for(var q=0;q<ids.length;q++){
-    kget(KMB+'stop-eta/'+ids[q],function(r){rows=rows.concat(r.data||[]);if(--p===0)draw();},function(){if(--p===0)draw();});
+    kget(KMB+'stop-eta/'+ids[q],function(r){var sk=parseTs(r.generated_timestamp)-Date.now(),a=r.data||[];if(isNaN(sk))sk=0;for(var z=0;z<a.length;z++)a[z]._sk=sk;rows=rows.concat(a);if(--p===0)draw();},function(){if(--p===0)draw();});
    }
    function draw(){
     var g={},order=[];
@@ -388,14 +395,15 @@ function loadBus(){
      if(e.route!==s.route||e.dir!==want)continue;
      var key=e.dest_tc;
      if(!g[key]){g[key]={dest:e.dest_tc,t:[],rmk:''};order.push(key);}
-     var m=e.eta?Math.floor((new Date(e.eta).getTime()-Date.now())/60000):null;
-     if(m!==null&&!isNaN(m))g[key].t.push(m);else if(e.rmk_tc)g[key].rmk=e.rmk_tc;
+     var et=e.eta?parseTs(e.eta):NaN,m=isNaN(et)?null:Math.floor((et-(Date.now()+(e._sk||0)))/60000);
+     if(m!==null)g[key].t.push(m);else if(e.rmk_tc)g[key].rmk=e.rmk_tc;
+     if(cfg.debug&&!g[key].dbg)g[key].dbg='原始 '+e.eta+' ｜ 計算 '+m+' 分 ｜ 時差 '+Math.round((e._sk||0)/1000)+' 秒';
     }
     var h='<div class="grp">'+head;
     if(!order.length)h+='<div class="rr"><div class="rb"><span class="badge" style="background:'+col+'">'+s.route+'</span></div><div class="rd"><div class="dn">暫時沒有班次</div></div></div>';
     for(var j=0;j<order.length;j++){
      var o=g[order[j]];
-     h+='<div class="rr"><div class="rb"><span class="badge tabular" style="background:'+col+'">'+s.route+'</span></div><div class="rd"><div class="dn">往 '+o.dest+'</div></div><div class="re tabular">'+etaHtml(o.t,o.rmk)+'</div></div>';
+     h+='<div class="rr"><div class="rb"><span class="badge tabular" style="background:'+col+'">'+s.route+'</span></div><div class="rd"><div class="dn">往 '+o.dest+'</div></div><div class="re tabular">'+etaHtml(o.t,o.rmk)+'</div></div>'+(o.dbg?'<div class="tm">'+o.dbg+'</div>':'');
     }
     out[i]=h+'</div>';done++;finish();
    }
@@ -586,7 +594,7 @@ function panel(){
  $('pcl').onclick=function(){try{for(var k=localStorage.length-1;k>=0;k--){var n=localStorage.key(k);if(n&&n.indexOf('ids3_')===0)localStorage.removeItem(n);}}catch(e){}alert('已清除');};
  $('ps').onclick=function(){
   cfg.place=$('pl').value||'屯門';
-  cfg.order=$('od').value;cfg.cat=$('ct').checked;
+  cfg.order=$('od').value;cfg.cat=$('ct').checked;cfg.debug=$('dbg').checked;
   cfg.proxy=$('px').value.replace(/\s/g,'');
   try{for(var mk in modes)delete modes[mk];}catch(e){}
   cfg.stocks=$('stk2').value.toUpperCase().replace(/\s/g,'').split(/[,，]/).filter(function(x){return x;}).slice(0,4);
