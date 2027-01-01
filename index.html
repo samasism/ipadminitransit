@@ -162,7 +162,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg-page);color
 <script>
 (function(){
 var KEY='transit_dash_v4',BGKEY='transit_bg_v2',THEMEKEY='dashboardTheme';
-var KMB='https://rough-mountain-26d9.samasism.workers.dev';
+var KMB='https://data.etabus.gov.hk/v1/transport/kmb/';
 var LRT='https://rt.data.gov.hk/v1/transport/mtr/lrt/getSchedule?station_id=';
 var HKO='https://data.weather.gov.hk/weatherAPI/opendata/weather.php?lang=tc&dataType=';
 var LUNAR='https://data.weather.gov.hk/weatherAPI/opendata/lunardate.php?date=';
@@ -174,7 +174,7 @@ var REFRESH=30;
 var DEFAULT={
  place:'屯門',
  bus:[{route:'A34',dir:'outbound',kw:'大興體育館'},{route:'A36',dir:'outbound',kw:'紅橋'}],
- lrt:[{id:'80',name:'澤豐'}],order:'wck',cat:false,
+ lrt:[{id:'80',name:'澤豐'}],order:'wck',cat:false,proxy:'',
  stocks:['NVDA','AAPL','TSLA','MSFT'],fkey:'',
  tkw:'屯門,青山公路,屯赤,三號幹線,青嶼,小欖,掃管笏,藍地,洪水橋'
 };
@@ -205,14 +205,19 @@ function rawGet(url,asText,ok,fail){
 }
 function get(url,ok,fail){rawGet(url,false,ok,fail);}
 var modes={};
+var OWN={kmb:1,fh:1,stooq:1};
 function xget(key,url,asText,ok,fail){
+ var list=[],P=(cfg.proxy||'').replace(/\/+$/,'');
+ if(P&&OWN[key])list.push(function(u){return P+'/?url='+encodeURIComponent(u);});
+ list.push(function(u){return u;});
+ for(var i=0;i<PROXIES.length;i++)(function(px){list.push(function(u){return px+encodeURIComponent(u);});})(PROXIES[i]);
  function attempt(m){
-  var u=m===0?url:PROXIES[m-1]+encodeURIComponent(url);
-  rawGet(u,asText,function(r){modes[key]=m;ok(r);},function(e){
-   if(m<PROXIES.length&&(e==='網絡'||e==='逾時'||e===403)){attempt(m+1);}else fail(e);
+  rawGet(list[m](url),asText,function(r){modes[key]=m;ok(r);},function(e){
+   if(m<list.length-1&&(e==='網絡'||e==='逾時'||e===403||(typeof e==='number'&&e>=500))){attempt(m+1);}else fail(e);
   });
  }
- attempt(modes[key]||0);
+ var s=modes[key]||0;if(s>=list.length)s=0;
+ attempt(s);
 }
 function kget(url,ok,fail){xget('kmb',url,false,ok,fail);}
 
@@ -544,6 +549,8 @@ function diag(){
  get(LRT+'80',function(){add('輕鐵 API',1);},function(e){add('輕鐵 API',0,e);});
  get(HKO+'flw',function(){add('天文台 API',1);},function(e){add('天文台 API',0,e);});
  rawGet(STN,true,function(){add('運輸署交通消息 直連',1);},function(e){add('運輸署交通消息 直連',0,e);});
+ var PP=(cfg.proxy||'').replace(/\/+$/,'');
+ if(PP){get(PP+'/?url='+encodeURIComponent(KMB+'route/A34/outbound/1'),function(){add('九巴 經自己中介',1);},function(e){add('九巴 經自己中介',0,e);});}else{add('九巴 經自己中介',0,'未設定');}
  get(KMB+'route/A34/outbound/1',function(){add('九巴 直連',1);},function(e){add('九巴 直連',0,e);});
  get(PROXIES[0]+encodeURIComponent(KMB+'route/A34/outbound/1'),function(){add('九巴 經中介1',1);},function(e){add('九巴 經中介1',0,e);});
  get(PROXIES[1]+encodeURIComponent(KMB+'route/A34/outbound/1'),function(){add('九巴 經中介2',1);},function(e){add('九巴 經中介2',0,e);});
@@ -566,6 +573,7 @@ function panel(){
  h+='<h3>美股（建議 2–4 隻，用逗號分隔）</h3><input id="stk2" value="'+(cfg.stocks||[]).join(',')+'" style="width:260px">';
  h+='<div class="hit">Finnhub API Key（選填）<input id="fk" value="'+(cfg.fkey||'')+'" style="width:260px"><div class="hint">免費申請：finnhub.io。未填會嘗試用 Stooq 日線收市價，可能失敗。Key 只存在這部 iPad。</div></div>';
  h+='<h3>屯門區交通關鍵字</h3><input id="tk" value="'+cfg.tkw+'" style="width:95%"><div class="hint">運輸署特別交通消息中，包含任何關鍵字的消息會顯示。</div>';
+ h+='<h3>中介網址（Cloudflare Worker）</h3><input id="px" value="'+(cfg.proxy||'')+'" style="width:95%" placeholder="https://xxx.workers.dev"><div class="hint">九巴與美股請求會優先經此網址轉發。留空則直連，失敗再用公開中介。</div>';
  h+='<h3>連線診斷</h3><button id="pd">測試連線</button><div id="diag"></div>';
  h+='<p><button id="ps">儲存並重新載入</button> <button class="x" id="pcl">清除站名快取</button></p>';
  p.innerHTML=h;p.style.display='block';
@@ -579,6 +587,8 @@ function panel(){
  $('ps').onclick=function(){
   cfg.place=$('pl').value||'屯門';
   cfg.order=$('od').value;cfg.cat=$('ct').checked;
+  cfg.proxy=$('px').value.replace(/\s/g,'');
+  try{for(var mk in modes)delete modes[mk];}catch(e){}
   cfg.stocks=$('stk2').value.toUpperCase().replace(/\s/g,'').split(/[,，]/).filter(function(x){return x;}).slice(0,4);
   cfg.fkey=$('fk').value.replace(/\s/g,'');
   cfg.tkw=$('tk').value||DEFAULT.tkw;
